@@ -65,11 +65,11 @@ For every review, the model returns **one constrained label** and a **confidence
 
 ![Horizontal 100 percent stacked bar chart showing complaint reasons across 2,745 late 1-2 star reviews overall and split before vs at or after delivery](Jev_Analysis/chart/jev_complaint_reasons.png)
 
-| Group | Delivery issue | Product issue | Both (delivery + product) | Other / unclear |
+| Group | Delivery | Product | Both | Other / unclear |
 |---|---:|---:|---:|---:|
-| **All late reviews (`n=2,745`)** | **83.3%** (`2,287`, conf `0.955`) | **4.6%** (`126`, conf `0.896`) | **1.5%** (`41`, conf `0.828`) | **10.6%** (`291`, conf `0.896`) |
-| **Before delivery (`n=2,496`)** | **87.1%** (`2,175`) | **1.2%** (`29`) | **0.4%** (`11`) | **11.3%** (`281`) |
-| **At or after delivery (`n=249`)** | **45.0%** (`112`) | **39.0%** (`97`) | **12.0%** (`30`) | **4.0%** (`10`) |
+| **All late reviews (n=2,745)** | **83.3%** (2,287 · conf 0.955) | **4.6%** (126 · conf 0.896) | **1.5%** (41 · conf 0.828) | **10.6%** (291 · conf 0.896) |
+| **Before delivery (n=2,496)** | **87.1%** (2,175) | **1.2%** (29) | **0.4%** (11) | **11.3%** (281) |
+| **At or after delivery (n=249)** | **45.0%** (112) | **39.0%** (97) | **12.0%** (30) | **4.0%** (10) |
 
 - **Takeaway:** Pre-delivery low-score comments are overwhelmingly about the delay or non-delivery itself (`87.1%`). Once the package arrives, complaints shift sharply: product issues (`39.0%`) and combined delivery + product issues (`12.0%`) together represent more than half of post-delivery complaints, while pure delivery complaints fall to `45.0%`.
 
@@ -78,36 +78,38 @@ For every review, the model returns **one constrained label** and a **confidence
 ## Workflow and Traceability
 
 ```text
-data/raw/*.csv  ─▶  Pandas_Analysis/ (quality checks & 3 analyses)  ─▶  charts/generate_charts.py (6 PNGs)
-                │                                                   └─▶  Jev_Analysis/ (decision-model text classification + chart)
-                ├─▶  sql_Analysis/ (DuckDB analytical tables & 10 queries)
-                └─▶  Excel_Analysis/check_Olist.xlsx (independent SUMIFS / COUNTIFS check)
+data/raw/*.csv
+  ├─▶ Pandas_Analysis/  quality checks & 3 business analyses
+  │     ├─▶ charts/     6 Matplotlib PNG charts
+  │     └─▶ Jev_Analysis/ review text classification + chart
+  ├─▶ sql_Analysis/     DuckDB analytical tables & 10 queries
+  └─▶ Excel_Analysis/   independent SUMIFS / COUNTIFS check
 ```
 
 Every chart and finding traces directly back to the analysis scripts and SQL queries:
 
-| Business question | Python script | SQL query (`sql_Analysis/analysis.sql`) | Visual |
+| Business question | Python | SQL (`analysis.sql`) | Visual |
 |---|---|---|---|
-| **Sales — monthly trend** | [`sales_analysis.py`](Pandas_Analysis/sales_analysis.py) (`sales_by_month`) | Queries 1 & 6 | [`01_monthly_sales.png`](charts/images/01_monthly_sales.png) |
-| **Sales — categories** | [`sales_analysis.py`](Pandas_Analysis/sales_analysis.py) (`sales_by_category`) | Queries 2 & 7 | [`02_top_categories.png`](charts/images/02_top_categories.png) |
-| **Sales — destination states** | [`sales_analysis.py`](Pandas_Analysis/sales_analysis.py) (`orders_by_state`) | Query 3 | [`03_sales_by_state.png`](charts/images/03_sales_by_state.png) |
-| **Service — monthly delays** | [`service_analysis.py`](Pandas_Analysis/service_analysis.py) (`deliveries_by_month`) | Queries 4, 8, 9 & 10 | [`04_late_deliveries_by_month.png`](charts/images/04_late_deliveries_by_month.png) |
-| **Service — state reliability** | [`service_analysis.py`](Pandas_Analysis/service_analysis.py) (`deliveries_by_state`) | Pandas only | [`05_late_deliveries_by_state.png`](charts/images/05_late_deliveries_by_state.png) |
-| **Experience — punctuality & timing** | [`experience_analysis.py`](Pandas_Analysis/experience_analysis.py) (`summarize_punctuality_scores`, `punctuality_scores_by_state`) | Query 5 | [`06_punctuality_vs_reviews.png`](charts/images/06_punctuality_vs_reviews.png) |
-| **Experience — complaint reasons *(extension)*** | [`jev_analysis.py`](Jev_Analysis/jev_analysis.py), [`analyze_results.py`](Jev_Analysis/analyze_results.py) | Extension (text classification) | [`jev_complaint_reasons.png`](Jev_Analysis/chart/jev_complaint_reasons.png) |
+| **Sales — monthly trend** | [`sales_analysis.py`](Pandas_Analysis/sales_analysis.py) | Queries 1 & 6 | [`01_monthly_sales.png`](charts/images/01_monthly_sales.png) |
+| **Sales — categories** | [`sales_analysis.py`](Pandas_Analysis/sales_analysis.py) | Queries 2 & 7 | [`02_top_categories.png`](charts/images/02_top_categories.png) |
+| **Sales — states** | [`sales_analysis.py`](Pandas_Analysis/sales_analysis.py) | Query 3 | [`03_sales_by_state.png`](charts/images/03_sales_by_state.png) |
+| **Service — monthly delays** | [`service_analysis.py`](Pandas_Analysis/service_analysis.py) | Queries 4, 8–10 | [`04_late_deliveries_by_month.png`](charts/images/04_late_deliveries_by_month.png) |
+| **Service — state delays** | [`service_analysis.py`](Pandas_Analysis/service_analysis.py) | Pandas only | [`05_late_deliveries_by_state.png`](charts/images/05_late_deliveries_by_state.png) |
+| **Experience — reviews** | [`experience_analysis.py`](Pandas_Analysis/experience_analysis.py) | Query 5 | [`06_punctuality_vs_reviews.png`](charts/images/06_punctuality_vs_reviews.png) |
+| **Experience — comments** | [`analyze_results.py`](Jev_Analysis/analyze_results.py) | Extension | [`jev_complaint_reasons.png`](Jev_Analysis/chart/jev_complaint_reasons.png) |
 
 ---
 
 ## Repository Structure
 
 ```text
-Pandas_Analysis/     Data quality verification scripts and the three business analyses (sales, service, experience)
-sql_Analysis/        DuckDB runner, analytical tables (DECIMAL(18,2)), and 10 analysis queries
-Excel_Analysis/      Independent Excel reconciliation workbook (embedded copy and formulas)
-charts/              Matplotlib chart generator reusing Pandas_Analysis/ functions + exported PNGs (charts/images/)
-Jev_Analysis/        Optional review-text classification extension (decision-model schema, runner, saved CSV, offline summary, and chart)
-data/                Download instructions (raw CSVs and local DuckDB stay out of Git)
-docs/                Executive summary, methodology, data quality report, and license details
+Pandas_Analysis/  Quality checks & 3 analyses (sales, service, experience)
+sql_Analysis/     DuckDB runner, clean tables, and 10 analysis queries
+Excel_Analysis/   Independent Excel reconciliation workbook
+charts/           Matplotlib chart generator + exported PNGs (charts/images/)
+Jev_Analysis/     Review-text classification extension, CSV results, and chart
+data/             Download instructions (raw CSVs and DuckDB stay out of Git)
+docs/             Simple summary, methodology, data quality, and license
 ```
 
 ---
