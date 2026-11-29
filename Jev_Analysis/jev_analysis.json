@@ -1,0 +1,58 @@
+{
+  "model": "typesafe/jev-1.13",
+  "instructions": "Classify the main reason for the customer's complaint in this Portuguese e-commerce review from a late, low-score (1-2 star) order. Choose exactly one category based only on what is written in the review text.",
+  "examples": [
+    {
+      "review_id": "6a1a8e54de03ab98e6e8ff56e56e507f",
+      "text": "Demora muito entregar. Já passou o prazo e ainda não recebi minha encomenda.",
+      "complaint_reason": "delivery"
+    },
+    {
+      "review_id": "2f0b343574f452929f57f8eefe71e24a",
+      "text": "Não recebi o produto até a presente data na minha residência.",
+      "complaint_reason": "delivery"
+    },
+    {
+      "review_id": "227efcbeb41b52c41919d370d3626d10",
+      "text": "Mercadoria de pessima qualidade não tem nada a ver com a foto não indico.",
+      "complaint_reason": "product"
+    },
+    {
+      "review_id": "4b8c824edc9ab1ae879ec309e8d4659a",
+      "text": "Comprei um produto e enviaram outro completamente diferente e com a nota fiscal descrita com o produto que eu comprei.",
+      "complaint_reason": "product"
+    },
+    {
+      "review_id": "801fb7f38a93205e682ef363234bd7dd",
+      "text": "a entrega demorou e o produto chegou com defeito",
+      "complaint_reason": "both"
+    },
+    {
+      "review_id": "d89514564e2fdf256486b50b8c52e127",
+      "text": "Além de demorar muito na entrega ainda veio errado.",
+      "complaint_reason": "both"
+    },
+    {
+      "review_id": "c3eb3b074d1aaba59e5771516c576189",
+      "text": "Eu quero meu dinheiro de volta",
+      "complaint_reason": "other_unclear"
+    },
+    {
+      "review_id": "e7bdc78c5f75abf94b8b1ef5c588352f",
+      "text": "Péssimo atendimento, não recomendo ,.....",
+      "complaint_reason": "other_unclear"
+    }
+  ],
+  "questions": {
+    "complaint_reason": {
+      "type": "choice",
+      "instructions": "What is the main reason for the customer's complaint in this review?",
+      "criteria": {
+        "delivery": "The customer complains about delivery delay, non-delivery, long shipping time, or tracking/carrier issues, without complaining about the product itself.",
+        "product": "The customer complains about the product itself (damaged, defective, wrong item, poor quality, missing parts, or different from the listing), without blaming delivery delay.",
+        "both": "The customer explicitly complains about BOTH a delivery/delay issue AND a product issue in the same review.",
+        "other_unclear": "Generic dissatisfaction without stating delivery or product as the cause (e.g. refund demand, poor customer service, vague comment), or positive text contradicting the 1-2 star score."
+      }
+    }
+  }
+}

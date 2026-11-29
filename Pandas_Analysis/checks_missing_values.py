@@ -17,6 +17,8 @@ def check_delivery_dates(orders):
           f"{(without_date & (orders['order_status'] != 'delivered')).sum()}")
     print(f"  of which delivered: "
           f"{(without_date & (orders['order_status'] == 'delivered')).sum()}")
+    print(f"missing carrier dates: "
+          f"{orders['order_delivered_carrier_date'].isna().sum()}")
 
 
 def check_approvals(orders):
@@ -30,12 +32,18 @@ def check_approvals(orders):
 def check_categories(products):
     print(f"missing product categories: "
           f"{products['product_category_name'].isna().sum()}")
+    print(f"missing product weights: "
+          f"{products['product_weight_g'].isna().sum()}")
 
 
 def check_scores(order_reviews):
     print(f"reviews without score: {order_reviews['review_score'].isna().sum()}")
     print(f"minimum score: {order_reviews['review_score'].min()}")
     print(f"maximum score: {order_reviews['review_score'].max()}")
+    print(f"missing review comment titles: "
+          f"{order_reviews['review_comment_title'].isna().sum()}")
+    print(f"missing review comment messages: "
+          f"{order_reviews['review_comment_message'].isna().sum()}")
 
 
 check_delivery_dates(orders)

@@ -23,7 +23,7 @@ Raw files are never modified; every anomaly is either a single-indicator exclusi
 
 - `order_delivered_customer_date`: 2,965 missing — 2,957 of them are non-delivered orders; **8 are marked `delivered`** (see §4).
 - `order_approved_at`: 160 missing — 141 `canceled` (approval date absent), 14 `delivered`, 5 `created`.
-- Review comments are mostly empty (not used in the analysis); review scores are always present, range 1–5.
+- Review comments are mostly empty (not used in the core score analysis; non-empty comments on late low-score orders are classified in the `Jev_Analysis/` extension); review scores are always present, range 1–5.
 - `product_category_name`: 610 missing → labelled **`Unknown`** in the analysis.
 - Rule: a missing value stays missing — it is never replaced by zero or by another date.
 
@@ -31,7 +31,7 @@ Raw files are never modified; every anomaly is either a single-indicator exclusi
 
 | Finding | Qty | Class | Rule / consequence |
 |---|---|---|---|
-| Carrier date before purchase | 166 | conserved | 164 are same-day inversions (likely time-of-day artifacts; cause not proven) → day-level comparisons only; carrier field unused in base. 2 truly earlier: noted. |
+| Carrier date before purchase | 166 | conserved | 164 same-day inversions, 2 earlier days; carrier field unused in base. |
 | Delivery before carrier | 23 | conserved | 3 same-day; 20 cross-day: noted; not used in base indicators. |
 | Approval before purchase / delivery before purchase | 0 | — | clean |
 | Negative prices / payments | 0 | — | clean |
